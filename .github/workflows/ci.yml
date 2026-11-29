@@ -37,3 +37,52 @@ jobs:
         run: |
           cd bench
           ./test
+
+  cmake:
+    name: Configure, install via CMake and consume as a package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Show toolchain
+        run: cmake --version
+      - name: Configure with the example target enabled
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DJOURNAL_BUILD_EXAMPLES=ON
+          -DCMAKE_INSTALL_PREFIX="$PWD/_install"
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+      - name: Run the example built through the interface target
+        run: ./build/journal_example > /dev/null
+      - name: Install
+        run: cmake --install build
+      - name: Consume the installed package from a separate project
+        run: |
+          mkdir -p /tmp/consumer
+          cd /tmp/consumer
+          cat > CMakeLists.txt <<'EOF'
+          cmake_minimum_required(VERSION 3.15)
+          project(consumer LANGUAGES CXX)
+          find_package(journal 1.0 REQUIRED)
+          add_executable(consumer main.cc)
+          target_link_libraries(consumer PRIVATE journal::journal)
+          EOF
+          cat > main.cc <<'EOF'
+          #include <journal/yimingcode.h>
+
+          int main()
+          {
+              yimingcode::GlobalLoggerBuilder builder;
+              builder.buildLoggerName("consumer");
+              builder.buildLoggerLevel(yimingcode::LogLevel::value::WARN);
+              builder.buildSink<yimingcode::StdoutSink>();
+              auto logger = builder.build();
+              LOG_WARN(logger, "installed package ok");
+              return 0;
+          }
+          EOF
+          cmake -S . -B build -DCMAKE_PREFIX_PATH="$GITHUB_WORKSPACE/_install"
+          cmake --build build
+          ./build/consumer

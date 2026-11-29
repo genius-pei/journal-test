@@ -57,6 +57,23 @@ git submodule add https://github.com/genius-pei/journal-test.git third_party/jou
 g++ -std=c++11 -I third_party/journal main.cc -lpthread
 ```
 
+### 用 CMake 接入
+
+仓库根目录带 `CMakeLists.txt`，导出 `journal::journal` 这个 INTERFACE target，会自己带上 include 路径和 `Threads::Threads`：
+
+```cmake
+# 方式 A：作为子目录
+add_subdirectory(third_party/journal)
+target_link_libraries(app PRIVATE journal::journal)
+
+# 方式 B：装到系统后用 find_package
+#   cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr/local && cmake --install build
+find_package(journal 1.0 REQUIRED)
+target_link_libraries(app PRIVATE journal::journal)
+```
+
+两种方式下头文件路径分别是 `logs/yimingcode.h`（子目录）和 `<journal/yimingcode.h>`（安装后）。需要 CMake 3.15+。
+
 唯一的入口头文件是 `logs/yimingcode.h`，其余都是它的内部依赖，不需要单独 include。
 
 ## 快速开始
