@@ -23,6 +23,10 @@ static BenchResult runCase(const std::string& label, bool asynchronous,
     builder->buildLoggerType(asynchronous ? LoggerType::LOGGER_ASYNC : LoggerType::LOGGER_SYNC);
     if (asynchronous) builder->buildEnableUnSafeAsync();
     builder->build();
+    // The builder keeps its own reference to the sinks, so leaving it alive would keep
+    // the file sink open after the logger is destroyed and the last buffered lines
+    // would still be sitting in its ofstream when the output is verified.
+    builder.reset();
 
     std::cout << "\n" << label << ": " << threads << " threads, " << messages
               << " messages, " << message_size << " bytes/message, "
