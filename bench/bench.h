@@ -68,8 +68,12 @@ inline BenchResult bench(const std::string& logger_name, bool asynchronous,
     for (auto& producer : producers) producer.join();
     const Clock::time_point producers_done = Clock::now();
 
-    // Destroying the last async logger reference stops and joins its worker,
-    // which drains all accepted buffers before returning.
+    // Loggers built through GlobalLoggerBuilder are also owned by LoggerManager, so
+    // resetting the local handle alone would leave the logger alive: an async worker
+    // would keep running and the file sinks would stay buffered. Drop the registry
+    // entry first, then release the local reference, so the destructor flushes the
+    // sinks and (for async) stops and joins the worker before the output is verified.
+    LoggerManager::getInstance().drop(logger_name);
     logger.reset();
     const Clock::time_point drained = Clock::now();
 

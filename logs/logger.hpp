@@ -296,6 +296,40 @@ namespace yimingcode
             return _root_logger;
         }
 
+        // Remove a logger from the registry. The registry itself holds a strong
+        // reference, so a logger created through GlobalLoggerBuilder outlives every
+        // local handle: callers that need the destructor to run (which flushes the
+        // sinks and, for an async logger, stops and drains its worker) must drop the
+        // registry entry and then release their own reference.
+        bool drop(const std::string& name)
+        {
+            Logger::ptr victim;
+            {
+                std::unique_lock<std::mutex> lock(_mutex);
+                auto it = _loggers.find(name);
+                if (it == _loggers.end()) {
+                    return false;
+                }
+                victim = it->second;
+                _loggers.erase(it);
+            }
+            // victim is destroyed here, outside the lock, if the registry was the
+            // last owner.
+            return true;
+        }
+
+        size_t dropAll()
+        {
+            std::unordered_map<std::string, Logger::ptr> victims;
+            {
+                std::unique_lock<std::mutex> lock(_mutex);
+                victims.swap(_loggers);
+            }
+            // Destroyed outside the lock; the root logger stays alive as long as
+            // rootLogger() itself is referenced.
+            return victims.size();
+        }
+
     private:
         LoggerManager()
         {

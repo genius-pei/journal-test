@@ -15,7 +15,7 @@
 - **可扩展 Sink** — 内置 `StdoutSink`、`FileSink`、`RollBySizeSink`；支持自定义 Sink
 - **自定义格式** — 通过格式字符串控制输出，如 `%d %t %c %f:%l %p %m %n`
 - **线程安全** — 基于 `std::mutex` 的细粒度锁
-- **全局管理器** — 通过 `LoggerManager` 按名称管理多个日志器，自动创建 root 日志器
+- **全局管理器** — 通过 `LoggerManager` 按名称管理多个日志器，自动创建 root 日志器；`drop(name)` / `dropAll()` 释放登记
 - **宏封装** — `LOG_DEBUG` / `LOG_INFO` / `LOG_WARN` / `LOG_ERROR` / `LOG_FATAL` 便捷宏
 
 ## 目录结构
@@ -138,6 +138,17 @@ cd bench && make && ./test
 停止后不再接受新数据；停止会等待已经接收的数据完成消费，但不等同于文件流 flush 或 fsync。
 
 时间滚动以 Unix 时间戳除以窗口秒数划分窗口，天窗口是固定 86400 秒，不表示本地自然日。
+
+## 释放日志器
+
+`GlobalLoggerBuilder` 构建的日志器同时被 `LoggerManager` 强持有，所以只释放自己的 `Logger::ptr` 不会触发析构：异步 worker 仍在运行，文件 Sink 也还在缓冲区里。需要停止 worker、确保输出落盘，或者只是想回收日志器时，显式释放登记：
+
+```cpp
+LoggerManager::getInstance().drop("mylogger");   // 释放登记，最后一个引用销毁时析构
+// LoggerManager::getInstance().dropAll();       // 释放全部登记（root 仍由管理器自身持有）
+```
+
+`drop` 在锁外销毁日志器，析构里会 flush 所有 Sink；异步日志器的析构会停止并 join worker，已经接收的缓冲区写完才返回。
 
 回归检查：在项目根目录执行 `bash tests/run.sh`（Linux、g++、Python 3）。
 
