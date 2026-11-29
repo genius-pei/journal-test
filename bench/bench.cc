@@ -1,5 +1,6 @@
 #include "../logs/yimingcode.h"
 #include "bench.h"
+#include <cstdio>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -12,6 +13,9 @@ static BenchResult runCase(const std::string& label, bool asynchronous,
                            const std::string& path)
 {
     const std::string name = "bench_" + label;
+    // Truncate before the sink opens the file in append mode; doing it afterwards
+    // would delete the inode the sink is still writing to.
+    std::remove(path.c_str());
     std::unique_ptr<LoggerBuilder> builder(new GlobalLoggerBuilder());
     builder->buildLoggerName(name);
     builder->buildFormatter("%m%n");

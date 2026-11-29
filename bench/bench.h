@@ -49,7 +49,9 @@ inline BenchResult bench(const std::string& logger_name, bool asynchronous,
     if (thread_num == 0 || msg_count == 0 || msg_count % thread_num != 0)
         throw std::invalid_argument("message count must be positive and divisible by thread count");
 
-    std::remove(output_path.c_str());
+    // The output file must be removed before the logger is built: FileSink opens it
+    // in append mode and keeps the handle, so unlinking it here would leave the sink
+    // writing into a deleted inode and the verification below would see no file.
     const size_t per_thread = msg_count / thread_num;
     const std::string msg(msglen, 'A');
     auto logger = LoggerManager::getInstance().getLogger(logger_name);
