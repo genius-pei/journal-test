@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 3.15)
 project(journal VERSION 1.0.1 LANGUAGES CXX
         DESCRIPTION "header-only C++11 sync/async logging library")
 
+# GNUInstallDirs must come first: CMAKE_INSTALL_INCLUDEDIR is expanded below, and an
+# undefined value would leave the exported target without any include directory.
+include(GNUInstallDirs)
+
 # Header-only library: the interface is the logs/ directory.
 add_library(journal INTERFACE)
 add_library(journal::journal ALIAS journal)
@@ -24,7 +28,6 @@ if(JOURNAL_BUILD_EXAMPLES)
     target_link_libraries(journal_example PRIVATE journal::journal)
 endif()
 
-include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
 install(DIRECTORY logs/
