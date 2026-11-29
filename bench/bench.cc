@@ -21,7 +21,10 @@ static BenchResult runCase(const std::string& label, bool asynchronous,
     builder->buildFormatter("%m%n");
     builder->buildSink<FileSink>(path);
     builder->buildLoggerType(asynchronous ? LoggerType::LOGGER_ASYNC : LoggerType::LOGGER_SYNC);
-    if (asynchronous) builder->buildEnableUnSafeAsync();
+    // The benchmark runs the safe async path: it is the one that applies back pressure
+    // when the producer outruns the consumer, so every produced record must reach the
+    // sink and the line count can be verified. The unsafe path skips that back pressure
+    // and is not suitable for a run that asserts exact record counts.
     builder->build();
 
     std::cout << "\n" << label << ": " << threads << " threads, " << messages
