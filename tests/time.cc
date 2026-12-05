@@ -1,4 +1,4 @@
-#include "logs/yimingcode.h"
+#include "logs/journal.h"
 #include "extend/roll_by_time_sink.hpp"
 #include <dirent.h>
 #include <iostream>
