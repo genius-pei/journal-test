@@ -1,7 +1,7 @@
 #ifndef __M_BENCH_H__
 #define __M_BENCH_H__
 
-#include "../logs/yimingcode.h"
+#include "../logs/journal.h"
 #include <chrono>
 #include <cstdio>
 #include <fstream>
