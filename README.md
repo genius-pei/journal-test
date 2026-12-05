@@ -5,7 +5,7 @@
 ![C++11](https://img.shields.io/badge/C%2B%2B-11-blue)
 ![header-only](https://img.shields.io/badge/header--only-yes-brightgreen)
 
-一个 C++11 日志库，支持同步/异步日志、多级别过滤、灵活的输出格式和可扩展的 Sink 架构。零依赖，只要 `#include` 就能用。
+文档站：<https://genius-pei.github.io/journal-test/> · 一个 C++11 日志库，支持同步/异步日志、多级别过滤、灵活的输出格式和可扩展的 Sink 架构。零依赖，只要 `#include` 就能用。
 
 ## 特性
 
