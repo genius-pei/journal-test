@@ -1,4 +1,4 @@
-#include "../logs/yimingcode.h"
+#include "../logs/journal.h"
 #include "bench.h"
 #include <cstdio>
 #include <iostream>
