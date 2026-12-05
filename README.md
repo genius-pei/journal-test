@@ -74,7 +74,7 @@ target_link_libraries(app PRIVATE journal::journal)
 
 两种方式下头文件路径分别是 `logs/yimingcode.h`（子目录）和 `<journal/yimingcode.h>`（安装后）。需要 CMake 3.15+。
 
-唯一的入口头文件是 `logs/yimingcode.h`，其余都是它的内部依赖，不需要单独 include。
+唯一的入口头文件是 `logs/journal.h`（安装后是 `<journal/journal.h>`），其余都是它的内部依赖，不需要单独 include。历史名字 `yimingcode.h` 保留为转发头文件，老代码不用改。
 
 ## 快速开始
 
