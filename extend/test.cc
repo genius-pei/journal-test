@@ -1,5 +1,5 @@
 #include <iostream>
-#include"../logs/yimingcode.h"
+#include"../logs/journal.h"
 #include"roll_by_time_sink.hpp"
 
 int main()
