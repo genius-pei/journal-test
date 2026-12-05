@@ -1,6 +1,6 @@
 
 #include <iostream>
-#include"../logs/yimingcode.h"
+#include"../logs/journal.h"
 #include"../extend/roll_by_time_sink.hpp"
 
 void test_log(const std::string name)
