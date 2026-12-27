@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
-project(journal VERSION 1.0.1 LANGUAGES CXX
+project(journal VERSION 1.1.0 LANGUAGES CXX
         DESCRIPTION "header-only C++11 sync/async logging library")
 
 # GNUInstallDirs must come first: CMAKE_INSTALL_INCLUDEDIR is expanded below, and an
